@@ -19,7 +19,7 @@
  *
  * @package    report_boletim
  * @copyright  2026 Ginux <gisele@ginux.online>
- * @license    http://www.gnu.org/licenses/gpl-3.0.html GNU GPL v3 or later
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 namespace report_boletim\form;
@@ -28,7 +28,13 @@ defined('MOODLE_INTERNAL') || die();
 
 require_once($CFG->libdir . '/formslib.php');
 
+/**
+ * Formulário usado em statusconfig.php.
+ */
 class status_form extends \moodleform {
+    /**
+     * Define os elementos do formulário.
+     */
     public function definition() {
         $mform          = $this->_form;
         $statuses       = $this->_customdata['statuses'];
@@ -126,6 +132,13 @@ class status_form extends \moodleform {
         $this->add_action_buttons(true, get_string('savechanges'));
     }
 
+    /**
+     * Valida os dados enviados no formulário.
+     *
+     * @param array $data Dados enviados.
+     * @param array $files Arquivos enviados.
+     * @return array Erros de validação, indexados pelo nome do campo.
+     */
     public function validation($data, $files) {
         $errors = [];
 

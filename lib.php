@@ -19,7 +19,7 @@
  *
  * @package    report_boletim
  * @copyright  2026 Ginux <gisele@ginux.online>
- * @license    http://www.gnu.org/licenses/gpl-3.0.html GNU GPL v3 or later
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 defined('MOODLE_INTERNAL') || die();
@@ -257,7 +257,7 @@ function report_boletim_get_attendance_summary(
         return $summary;
     }
 
-    list($insql, $params) = $DB->get_in_or_equal(
+    [$insql, $params] = $DB->get_in_or_equal(
         $statusids,
         SQL_PARAMS_NAMED,
         'status'
@@ -348,16 +348,14 @@ function report_boletim_get_category_items(
     }
 
     // Monta a árvore completa de categorias + grade_items.
-    //$gtree = new grade_tree($courseid, false, false);
     $gtree = new grade_tree($courseid, false, false);
-    
-    
+
     $items = [];
 
-    // top_element é o array raiz da árvore; 'children' são os elementos de topo
+    // O top_element é o array raiz da árvore; 'children' são os elementos de topo
     // (categorias raiz do curso).
     foreach ($gtree->top_element['children'] as $element) {
-        report_boletim_collect_grade_elements($items, $element, $userid, $grademode, 1,$courseid);
+        report_boletim_collect_grade_elements($items, $element, $userid, $grademode, 1, $courseid);
     }
     return $items;
 }
@@ -396,19 +394,19 @@ function report_boletim_adjust_hidden_total_and_bounds(
 
     // Recupera a grade do aluno para o total e usa seus limites efetivos,
     // quando existirem.
-    $coursegrade = grade_grade::fetch(array(
+    $coursegrade = grade_grade::fetch([
         'userid' => $userid,
         'itemid' => $courseitem->id,
-    ));
+    ]);
 
     if ($coursegrade) {
         $grademin = (float)$coursegrade->get_grade_min();
         $grademax = (float)$coursegrade->get_grade_max();
     } else {
-        $coursegrade = new grade_grade(array(
+        $coursegrade = new grade_grade([
             'userid' => $userid,
             'itemid' => $courseitem->id,
-        ), false);
+        ], false);
     }
 
     $coursegrade->load_grade_item();
@@ -423,8 +421,8 @@ function report_boletim_adjust_hidden_total_and_bounds(
      * É a mesma estrutura que o User report entrega para
      * grade_grade::get_hiding_affected().
      */
-    $items = grade_item::fetch_all(array('courseid' => $courseid));
-    $grades = array();
+    $items = grade_item::fetch_all(['courseid' => $courseid]);
+    $grades = [];
 
     $sql = "
         SELECT gg.*
@@ -434,10 +432,10 @@ function report_boletim_adjust_hidden_total_and_bounds(
            AND gi.courseid = :courseid
     ";
 
-    $records = $DB->get_records_sql($sql, array(
+    $records = $DB->get_records_sql($sql, [
         'userid' => $userid,
         'courseid' => $courseid,
-    ));
+    ]);
 
     foreach ($records as $record) {
         $grades[$record->itemid] = new grade_grade($record, false);
@@ -464,23 +462,23 @@ function report_boletim_adjust_hidden_total_and_bounds(
      * itens ocultos vazios de transferência não ampliam o máximo usado
      * para determinar a letra.
      */
-    if (array_key_exists($courseitem->id, $hidingaffected['altered'] ?? array())) {
+    if (array_key_exists($courseitem->id, $hidingaffected['altered'] ?? [])) {
         $finalgrade = $hidingaffected['altered'][$courseitem->id];
     }
 
-    if (array_key_exists($courseitem->id, $hidingaffected['alteredgrademin'] ?? array())) {
+    if (array_key_exists($courseitem->id, $hidingaffected['alteredgrademin'] ?? [])) {
         $grademin = (float)$hidingaffected['alteredgrademin'][$courseitem->id];
     }
 
-    if (array_key_exists($courseitem->id, $hidingaffected['alteredgrademax'] ?? array())) {
+    if (array_key_exists($courseitem->id, $hidingaffected['alteredgrademax'] ?? [])) {
         $grademax = (float)$hidingaffected['alteredgrademax'][$courseitem->id];
     }
 
-    if (array_key_exists($courseitem->id, $hidingaffected['alteredaggregationstatus'] ?? array())) {
+    if (array_key_exists($courseitem->id, $hidingaffected['alteredaggregationstatus'] ?? [])) {
         $aggregationstatus = $hidingaffected['alteredaggregationstatus'][$courseitem->id];
     }
 
-    if (array_key_exists($courseitem->id, $hidingaffected['alteredaggregationweight'] ?? array())) {
+    if (array_key_exists($courseitem->id, $hidingaffected['alteredaggregationweight'] ?? [])) {
         $aggregationweight = $hidingaffected['alteredaggregationweight'][$courseitem->id];
     }
 
@@ -489,27 +487,27 @@ function report_boletim_adjust_hidden_total_and_bounds(
      * “unknown grades”, mas ainda calcula uma nota alternativa.
      */
     if (
-        !array_key_exists($courseitem->id, $hidingaffected['altered'] ?? array()) &&
-        array_key_exists($courseitem->id, $hidingaffected['unknowngrades'] ?? array())
+        !array_key_exists($courseitem->id, $hidingaffected['altered'] ?? []) &&
+        array_key_exists($courseitem->id, $hidingaffected['unknowngrades'] ?? [])
     ) {
         $finalgrade = $hidingaffected['unknowngrades'][$courseitem->id];
 
-        if (array_key_exists($courseitem->id, $hidingaffected['alteredgrademin'] ?? array())) {
+        if (array_key_exists($courseitem->id, $hidingaffected['alteredgrademin'] ?? [])) {
             $grademin = (float)$hidingaffected['alteredgrademin'][$courseitem->id];
         }
 
-        if (array_key_exists($courseitem->id, $hidingaffected['alteredgrademax'] ?? array())) {
+        if (array_key_exists($courseitem->id, $hidingaffected['alteredgrademax'] ?? [])) {
             $grademax = (float)$hidingaffected['alteredgrademax'][$courseitem->id];
         }
     }
 
-    return array(
+    return [
         'grade' => $finalgrade,
         'grademin' => $grademin,
         'grademax' => $grademax,
         'aggregationstatus' => $aggregationstatus,
         'aggregationweight' => $aggregationweight,
-    );
+    ];
 }
 
 /**
@@ -521,6 +519,7 @@ function report_boletim_adjust_hidden_total_and_bounds(
  * @param int $userid ID do usuário.
  * @param int $grademode Modo de exibição de notas (1, 2 ou 3).
  * @param int $level Nível de profundidade atual na árvore.
+ * @param int $courseid ID do curso.
  * @return void
  */
 function report_boletim_collect_grade_elements(
@@ -535,8 +534,8 @@ function report_boletim_collect_grade_elements(
 
     require_once($CFG->libdir . '/gradelib.php');
     $now    = time();
-    $object = $element['object'];    // grade_category ou grade_item.
-    $type   = $element['type'];      // 'category' ou 'item'.
+    $object = $element['object'];    // Pode ser grade_category ou grade_item.
+    $type   = $element['type'];      // Valores: 'category' ou 'item'.
 
     // Determina se este nó entra na lista, conforme grademode.
     $include = false;
@@ -575,73 +574,71 @@ function report_boletim_collect_grade_elements(
         }
     }
 
-    // Se este nó (categoria ou item) deve ser incluído e está visível agora:
-    if (!empty($include) && $gradeitem) {        
-        
-       // Obtém a grade pela API do Moodle.
+    // Se este nó (categoria ou item) deve ser incluído e está visível agora.
+    if (!empty($include) && $gradeitem) {
+        // Obtém a grade pela API do Moodle.
         $gradegrade = $gradeitem->get_grade($userid, false);
 
-        if ($gradegrade && $gradegrade->finalgrade !== null) { 
-           
+        if ($gradegrade && $gradegrade->finalgrade !== null) {
              // O relatório nativo usa o grade_item ligado ao grade_grade.
-             $gradegrade->load_grade_item();       
-            
+             $gradegrade->load_grade_item();
+
              $gradeval = $gradegrade->finalgrade;
              $displayitem = $gradegrade->grade_item;
-          // Aplica exatamente a lógica do User report somente aos totais.
-    if (
-        $type === 'category' ||
-        $displayitem->is_category_item() ||
-        $displayitem->is_course_item()
-    ) {
-        $adjusted = report_boletim_adjust_hidden_total_and_bounds(
-            $courseid,
-            $userid,
-            $displayitem,
-            $gradeval
-        );
+            // Aplica exatamente a lógica do User report somente aos totais.
+            if (
+                $type === 'category' ||
+                $displayitem->is_category_item() ||
+                $displayitem->is_course_item()
+            ) {
+                $adjusted = report_boletim_adjust_hidden_total_and_bounds(
+                    $courseid,
+                    $userid,
+                    $displayitem,
+                    $gradeval
+                );
 
-        $gradeval = $adjusted['grade'];
+                $gradeval = $adjusted['grade'];
 
-        /*
-         * Não altere o objeto original permanentemente.
-         * A cópia será usada apenas para exibir o valor e a letra.
-         */
-        $displayitem = clone $displayitem;
-        $displayitem->grademin = $adjusted['grademin'];
-        $displayitem->grademax = $adjusted['grademax'];
-    }
+                /*
+                 * Não altere o objeto original permanentemente.
+                 * A cópia será usada apenas para exibir o valor e a letra.
+                 */
+                $displayitem = clone $displayitem;
+                $displayitem->grademin = $adjusted['grademin'];
+                $displayitem->grademax = $adjusted['grademax'];
+            }
 
-    if ($gradeval === null) {
-        $display = '-';
-    } else {
-        $display = grade_format_gradevalue(
-            $gradeval,
-            $displayitem,
-            true,
-            null,
-            null
-        );
-    }
+            if ($gradeval === null) {
+                $display = '-';
+            } else {
+                $display = grade_format_gradevalue(
+                    $gradeval,
+                    $displayitem,
+                    true,
+                    null,
+                    null
+                );
+            }
 
-    $range = $displayitem->get_formatted_range();
+            $range = $displayitem->get_formatted_range();
 
-    if ($type === 'category') {
-        $name = format_string($object->fullname);
-    } else {
-        $name = format_string($displayitem->itemname);
-    }
+            if ($type === 'category') {
+                $name = format_string($object->fullname);
+            } else {
+                $name = format_string($displayitem->itemname);
+            }
 
-    $items[] = array(
-        'name' => $name,
-        'display' => $display,
-        'range' => $range,
-        'itemtype' => $type === 'category'
+            $items[] = [
+            'name' => $name,
+            'display' => $display,
+            'range' => $range,
+            'itemtype' => $type === 'category'
             ? 'category'
             : $displayitem->itemtype,
-        'depth' => $level,
-    );
-}
+            'depth' => $level,
+            ];
+        }
     }
 
     // Percorre filhos (subcategorias / itens dentro da categoria).
@@ -670,14 +667,14 @@ function report_boletim_collect_grade_elements(
 function report_boletim_get_data(int $userid): array {
     global $DB, $CFG;
     require_once($CFG->libdir . '/gradelib.php');
-    
+
      // Lê o modo de listagem de cursos configurado pelo admin.
     $courselistmode = (int)get_config('report_boletim', 'courselistmode');
     if (!$courselistmode) {
-        $courselistmode = 2; // Padrão: cursos em andamento
+        $courselistmode = 2; // Padrão: cursos em andamento.
     }
 
-    // Pede também o enddate, necessário para filtrar cursos "em andamento". 
+    // Pede também o enddate, necessário para filtrar cursos "em andamento".
     $courses = enrol_get_all_users_courses(
         $userid,
         true,
@@ -687,7 +684,7 @@ function report_boletim_get_data(int $userid): array {
     $now = time();
 
     // Se configurado para "somente em andamento", filtra por enddate.
-    // enddate = 0 significa "sem data de término" (sempre em andamento). 
+    // enddate = 0 significa "sem data de término" (sempre em andamento).
     if ($courselistmode === 2) {
         $courses = array_filter($courses, function ($course) use ($now) {
             return (int)$course->enddate === 0 || (int)$course->enddate > $now;
@@ -705,7 +702,7 @@ function report_boletim_get_data(int $userid): array {
     }
     $showattendance = (int)$showattendance === 1;
     foreach ($courses as $course) {
-        // Config global: grade_report_user_showrange (0=Ocultar, 1=Mostrar).
+        // Configuração global grade_report_user_showrange: 0 oculta, 1 mostra.
         $sitedefaultshowrange = (int)$CFG->grade_report_user_showrange;
 
         // Config por curso: 'report_user_showrange', valor em {-1, 0, 1}.
@@ -747,7 +744,7 @@ function report_boletim_get_data(int $userid): array {
             $entry->grades[] = [
                 'name' => format_string($grade['name']),
                 'grade' => s($grade['display']), // Ok escapar a nota.
-                'range' => $grade['range'],       // NÃO usar s() aqui: já vem formatado pelo core.
+                'range' => $grade['range'], // NÃO usar s() aqui: já vem formatado pelo core.
                 'indent' => $indent,
             ];
         }
@@ -778,13 +775,12 @@ function report_boletim_get_data(int $userid): array {
                         'icon' => $summary->icon,
                         'iconlabel' => $summary->iconlabel,
                     ];
+                }
             }
-        }
         }
         $entry->hasgrades = !empty($entry->grades);
         $entry->hasattendances = !empty($entry->attendances);
         $result[] = $entry;
-       
     }
 
     return $result;

@@ -19,11 +19,17 @@
  *
  * @package    report_boletim
  * @copyright  2026 Ginux <gisele@ginux.online>
- * @license    http://www.gnu.org/licenses/gpl-3.0.html GNU GPL v3 or later
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 defined('MOODLE_INTERNAL') || die();
 
+/**
+ * Executa os passos de atualização do plugin report_boletim.
+ *
+ * @param int $oldversion Versão anterior instalada do plugin.
+ * @return bool
+ */
 function xmldb_report_boletim_upgrade($oldversion) {
     global $DB;
 
@@ -33,20 +39,69 @@ function xmldb_report_boletim_upgrade($oldversion) {
         $table = new xmldb_table('report_boletim_status');
 
         if (!$dbman->table_exists($table)) {
-            $table->add_field('id', XMLDB_TYPE_INTEGER, '10', null,
-                XMLDB_NOTNULL, XMLDB_SEQUENCE, null);
-            $table->add_field('acronym', XMLDB_TYPE_CHAR, '20', null,
-                XMLDB_NOTNULL, null, '');
-            $table->add_field('description', XMLDB_TYPE_CHAR, '255', null,
-                XMLDB_NOTNULL, null, '');
-            $table->add_field('classification', XMLDB_TYPE_CHAR, '20', null,
-                XMLDB_NOTNULL, null, 'neutral');
-            $table->add_field('timecreated', XMLDB_TYPE_INTEGER, '10', null,
-                XMLDB_NOTNULL, null, '0');
-            $table->add_field('timemodified', XMLDB_TYPE_INTEGER, '10', null,
-                XMLDB_NOTNULL, null, '0');
-            $table->add_field('usermodified', XMLDB_TYPE_INTEGER, '10', null,
-                XMLDB_NOTNULL, null, '0');
+            $table->add_field(
+                'id',
+                XMLDB_TYPE_INTEGER,
+                '10',
+                null,
+                XMLDB_NOTNULL,
+                XMLDB_SEQUENCE,
+                null
+            );
+            $table->add_field(
+                'acronym',
+                XMLDB_TYPE_CHAR,
+                '20',
+                null,
+                XMLDB_NOTNULL,
+                null,
+                ''
+            );
+            $table->add_field(
+                'description',
+                XMLDB_TYPE_CHAR,
+                '255',
+                null,
+                XMLDB_NOTNULL,
+                null,
+                ''
+            );
+            $table->add_field(
+                'classification',
+                XMLDB_TYPE_CHAR,
+                '20',
+                null,
+                XMLDB_NOTNULL,
+                null,
+                'neutral'
+            );
+            $table->add_field(
+                'timecreated',
+                XMLDB_TYPE_INTEGER,
+                '10',
+                null,
+                XMLDB_NOTNULL,
+                null,
+                '0'
+            );
+            $table->add_field(
+                'timemodified',
+                XMLDB_TYPE_INTEGER,
+                '10',
+                null,
+                XMLDB_NOTNULL,
+                null,
+                '0'
+            );
+            $table->add_field(
+                'usermodified',
+                XMLDB_TYPE_INTEGER,
+                '10',
+                null,
+                XMLDB_NOTNULL,
+                null,
+                '0'
+            );
 
             $table->add_key('primary', XMLDB_KEY_PRIMARY, ['id']);
             $table->add_key(

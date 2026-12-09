@@ -20,7 +20,7 @@
  *
  * @package    report_boletim
  * @copyright  2026 Ginux <gisele@ginux.online>
- * @license    http://www.gnu.org/licenses/gpl-3.0.html GNU GPL v3 or later
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 require_once(__DIR__ . '/../../config.php');
@@ -79,7 +79,7 @@ if (!$riskthreshold) {
 }
 $hasattendance = report_boletim_has_attendance();
 // Controls whether attendance information is displayed in the report card.
-// Default: enabled
+// Default: enabled.
 $showattendance = get_config('report_boletim', 'showattendance');
 if ($showattendance === false || $showattendance === null) {
     $showattendance = 1;
