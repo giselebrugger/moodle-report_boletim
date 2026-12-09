@@ -19,7 +19,7 @@
  *
  * @package    report_boletim
  * @copyright  2026 Ginux <gisele@ginux.online>
- * @license    http://www.gnu.org/licenses/gpl-3.0.html GNU GPL v3 or later
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 defined('MOODLE_INTERNAL') || die();
@@ -257,7 +257,7 @@ function report_boletim_get_attendance_summary(
         return $summary;
     }
 
-    list($insql, $params) = $DB->get_in_or_equal(
+    [$insql, $params] = $DB->get_in_or_equal(
         $statusids,
         SQL_PARAMS_NAMED,
         'status'
@@ -352,7 +352,7 @@ function report_boletim_get_category_items(
 
     $items = [];
 
-    // top_element é o array raiz da árvore; 'children' são os elementos de topo
+    // O top_element é o array raiz da árvore; 'children' são os elementos de topo
     // (categorias raiz do curso).
     foreach ($gtree->top_element['children'] as $element) {
         report_boletim_collect_grade_elements($items, $element, $userid, $grademode, 1);
@@ -382,8 +382,8 @@ function report_boletim_collect_grade_elements(
 
     require_once($CFG->libdir . '/gradelib.php');
     $now    = time();
-    $object = $element['object'];    // grade_category ou grade_item.
-    $type   = $element['type'];      // 'category' ou 'item'.
+    $object = $element['object'];    // Pode ser grade_category ou grade_item.
+    $type   = $element['type'];      // Valores: 'category' ou 'item'.
 
     // Determina se este nó entra na lista, conforme grademode.
     $include = false;
@@ -422,7 +422,7 @@ function report_boletim_collect_grade_elements(
         }
     }
 
-    // Se este nó (categoria ou item) deve ser incluído e está visível agora:
+    // Se este nó (categoria ou item) deve ser incluído e está visível agora.
     if (!empty($include) && $gradeitem) {
         $grade = $DB->get_record('grade_grades', [
             'itemid' => $gradeitem->id,
@@ -448,7 +448,7 @@ function report_boletim_collect_grade_elements(
                 $name = format_string($gradeitem->itemname);
             }
 
-            // depth = nível atual na árvore; report_boletim_get_data usa isso para indent.
+            // O depth é o nível atual na árvore; report_boletim_get_data usa isso para indent.
             $depth = $level;
 
             $items[] = [
@@ -496,7 +496,7 @@ function report_boletim_get_data(int $userid): array {
     $hasattendance = report_boletim_has_attendance();
 
     foreach ($courses as $course) {
-        // Config global: grade_report_user_showrange (0=Ocultar, 1=Mostrar).
+        // Configuração global grade_report_user_showrange: 0 oculta, 1 mostra.
         $sitedefaultshowrange = (int)$CFG->grade_report_user_showrange;
 
         // Config por curso: 'report_user_showrange', valor em {-1, 0, 1}.
@@ -538,7 +538,7 @@ function report_boletim_get_data(int $userid): array {
             $entry->grades[] = [
                 'name' => format_string($grade['name']),
                 'grade' => s($grade['display']), // Ok escapar a nota.
-                'range' => $grade['range'],       // NÃO usar s() aqui: já vem formatado pelo core.
+                'range' => $grade['range'], // NÃO usar s() aqui: já vem formatado pelo core.
                 'indent' => $indent,
             ];
         }

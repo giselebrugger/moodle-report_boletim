@@ -26,7 +26,7 @@
  *
  * @package    report_boletim
  * @copyright  2026 Ginux <gisele@ginux.online>
- * @license    http://www.gnu.org/licenses/gpl-3.0.html GNU GPL v3 or later
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 namespace report_boletim\privacy;
@@ -37,7 +37,6 @@ use core_privacy\local\metadata\null_provider;
  * Privacy provider implementation for report_boletim.
  */
 class provider implements null_provider {
-
     /**
      * Explains why this plugin does not store any personal data.
      *
