@@ -19,7 +19,7 @@
  *
  * @package    report_boletim
  * @copyright  2026 Ginux <gisele@ginux.online>
- * @license    http://www.gnu.org/licenses/gpl-3.0.html GNU GPL v3 or later
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 namespace report_boletim\task;
@@ -35,7 +35,6 @@ require_once($GLOBALS['CFG']->dirroot . '/report/boletim/lib.php');
  * rodava a cada carregamento de index.php.
  */
 class sync_statuses_task extends \core\task\scheduled_task {
-
     /**
      * Nome legível da tarefa.
      *
